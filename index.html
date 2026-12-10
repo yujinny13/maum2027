@@ -86,6 +86,11 @@ h2{font-size:23px;line-height:1.35;margin:10px 0 6px;font-weight:800;text-wrap:b
 .mini.sm b{font-size:14px}
 /* 시작 화면: 분홍 한 장 */
 .intro{position:fixed;inset:0;z-index:4;background:linear-gradient(165deg,#f7c3c4 0%,#f1a3ab 45%,#e98e98 100%);display:flex;flex-direction:column;align-items:center;padding:calc(28px + env(safe-area-inset-top,0)) 24px calc(28px + env(safe-area-inset-bottom,0));text-align:center;color:#fff}
+.intro .bgx{position:absolute;inset:-40px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;transform:rotate(-8deg);opacity:.55;z-index:0;pointer-events:none}
+.intro .bgx img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+.intro .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(241,163,171,.55),rgba(233,142,152,.88) 45%,rgba(233,142,152,.6));z-index:0}
+.intro>.logo,.intro>.mid,.intro>.btn{position:relative;z-index:1}
+.intro{overflow:hidden;background:#e98e98}
 .intro .logo{height:13px;width:auto;display:block}
 .intro .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
 .intro h1{font-size:46px;line-height:1.15;font-weight:900;margin:0;letter-spacing:-.04em;text-shadow:0 2px 18px rgba(196,96,109,.25)}
@@ -141,7 +146,8 @@ const bar=inner=>`<div class="bar"><div class="in">${inner}</div></div>`;
 function view(){
  const st=S.stage;
  if(st==="intro"){
-  return `<div class="intro"><img class="logo" src="${LOGO}" alt="MINDWAY">
+  const BG=['rest_22','rest_2','new_7','mind_1','people_2','space_2','body_17','sleep_3','learn_8','money_1','new_13','rest_17','people_22','learn_16','body_11','space_18','rest_2','new_7','mind_1','space_2','body_17','sleep_3','learn_8','rest_22','people_2','money_1','new_13','learn_16'];
+  return `<div class="intro"><div class="bgx">${BG.map(f=>`<img src="${img(f)}" alt="">`).join("")}</div><div class="veil"></div><img class="logo" src="${LOGO}" alt="MINDWAY">
   <div class="mid"><h1><span>2027</span>밸런스게임!</h1><p>2027년은 무엇으로 채워 볼까요?</p></div>
   <button class="btn" id="go">시작하기</button></div>`;
  }
