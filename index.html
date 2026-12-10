@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>채움 밸런스게임</title>
+<meta name="claude:search" content="마음계획 2027의 QR 코드로 여는 2027 밸런스게임입니다. 되고 싶은 나를 고르고, 넷 중 하나와 둘 중 하나를 고르며 추린 뒤 순위를 정해 2027년을 채울 것을 찾습니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 다정하고 가벼운 놀이, 상담사가 옆에서 같이 골라 주는 말투
+   IDEA: 마음계획 분홍 그라데이션 한 장으로 여는 밸런스게임, 고를 때마다 VS
+   PICTURE: 모든 보기는 실제 사진 카드, 칸 사이마다 VS 원
+   COLOUR/TYPE: 흰 바탕 + 마음계획 분홍(#e98e98, #f4afb6, #fbe9ea) + 먹색 #302a28, 로고 보라, Pretendard만
+   LAYOUT: 휴대폰 한 줄(최대 480px), 단계 뱃지, 아래 고정 버튼 */
+:root{color-scheme:light;--ink:#302a28;--soft:#86787a;--line:#f0dcdd;--pink:#e98e98;--pink2:#f4afb6;--tint:#fbe9ea;--bg:#fff;--cream:#fdf6f4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.02em;word-break:keep-all;overflow-x:clip;
+ padding:calc(22px + env(safe-area-inset-top,0)) max(16px,env(safe-area-inset-right,0)) calc(170px + env(safe-area-inset-bottom,0)) max(16px,env(safe-area-inset-left,0))}
+.wrap{max-width:480px;margin:0 auto}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--tint);color:#c4606d;font-weight:700;font-size:13px;border-radius:99px;padding:5px 12px}
+.badge.solid{background:var(--pink);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:28px;line-height:1.3;margin:12px 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:23px;line-height:1.35;margin:10px 0 6px;font-weight:800;text-wrap:balance}
+.lead{color:var(--soft);margin:0 0 18px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{position:relative;border:0;padding:0;background:#fff;border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:0 0 0 1.5px var(--line);transition:box-shadow .15s,transform .15s,opacity .15s}
+.card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--cream)}
+.card b{display:block;padding:9px 11px 11px;font-size:15px;line-height:1.35;font-weight:700}
+.card[aria-pressed=true]{box-shadow:0 0 0 3px var(--pink)}
+.card[aria-pressed=true]::after{content:"";position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:0 0 0 2px #fff}
+.card:focus-visible,.btn:focus-visible,.link:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card.dim{opacity:.45}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--pink)}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:14px 0 0;font-size:13px;color:var(--soft)}
+.note{min-height:20px;margin:10px 0 0;font-size:13px;color:#c4606d;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,#fff 28%);padding:22px max(16px,env(safe-area-inset-left,0)) calc(16px + env(safe-area-inset-bottom,0));z-index:5}
+.bar .in{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.btn{border:0;border-radius:14px;min-height:54px;padding:14px 16px;font:inherit;font-weight:700;font-size:17px;background:var(--ink);color:#fff;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.btn.pink{background:var(--pink)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:disabled{background:#d9d2d2;cursor:default}
+.link{background:none;border:0;color:var(--soft);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px;min-height:40px}
+/* VS 표시 */
+.vsdot{position:absolute;z-index:3;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px;letter-spacing:0;box-shadow:0 0 0 4px #fff;pointer-events:none;transform:translate(-50%,-50%)}
+.quad{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.vs{display:grid;grid-template-rows:1fr auto 1fr;margin-top:14px}
+.vs .card img{aspect-ratio:16/10}
+.vs .card b{font-size:19px;text-align:center;padding:12px}
+.vsmark{justify-self:center;width:62px;height:62px;margin:-20px 0;z-index:2;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px;letter-spacing:0;box-shadow:0 0 0 5px #fff}
+.card.win{box-shadow:0 0 0 4px var(--pink);transform:scale(1.02)}
+.card.lose{opacity:.35}
+.bracket{display:flex;gap:4px;margin-top:16px}
+.bracket i{flex:1;height:5px;border-radius:5px;background:var(--line)}
+.bracket i.on{background:var(--pink)}
+/* 4단계 순위 */
+.rank{display:grid;gap:10px}
+.rrow{display:grid;grid-template-columns:44px 72px minmax(0,1fr);gap:12px;align-items:center;border:0;background:#fff;border-radius:16px;padding:8px;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:0 0 0 1.5px var(--line)}
+.rrow img{width:72px;height:72px;border-radius:12px;object-fit:cover;display:block}
+.rrow b{font-size:16px;font-weight:700;line-height:1.35}
+.rrow .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;margin-left:4px;box-shadow:inset 0 0 0 2px var(--line);color:var(--soft)}
+.rrow.on{background:var(--tint);box-shadow:none}
+.rrow.on .n{background:var(--pink);color:#fff;box-shadow:none}
+.rrow:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* 결과 */
+.hero{border-radius:22px;overflow:hidden;background:var(--tint);margin:16px 0 14px}
+.hero img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.hero div{padding:16px 18px 20px}
+.hero small{color:#c4606d;font-weight:700;font-size:15px;display:block}
+.hero p{margin:4px 0 0;font-size:28px;font-weight:800;line-height:1.3}
+.hero .no{display:inline-block;background:var(--pink);color:#fff;border-radius:99px;font-size:13px;font-weight:800;padding:3px 10px;margin-bottom:8px}
+.rest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mini{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1.5px var(--line);background:#fff}
+.mini img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.mini div{padding:9px 11px 11px}
+.mini span{font-size:12px;font-weight:800;color:#c4606d}
+.mini b{display:block;font-size:15px;line-height:1.35}
+.mini.sm img{aspect-ratio:16/9}
+.mini.sm b{font-size:14px}
+/* 시작 화면: 분홍 한 장 */
+.intro{position:fixed;inset:0;z-index:4;background:linear-gradient(165deg,#f7c3c4 0%,#f1a3ab 45%,#e98e98 100%);display:flex;flex-direction:column;align-items:center;padding:calc(28px + env(safe-area-inset-top,0)) 24px calc(28px + env(safe-area-inset-bottom,0));text-align:center;color:#fff}
+.intro .logo{height:13px;width:auto;display:block}
+.intro .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+.intro h1{font-size:46px;line-height:1.15;font-weight:900;margin:0;letter-spacing:-.04em;text-shadow:0 2px 18px rgba(196,96,109,.25)}
+.intro h1 span{display:block;font-size:54px}
+.intro p{margin:0;font-size:16px;font-weight:600;opacity:.95}
+.intro .btn{width:100%;max-width:432px;background:#fff;color:#d9707d;font-size:18px}
+/* 결과 이미지 */
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(48,42,40,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.sheet img{max-width:min(100%,420px);max-height:70vh;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.sheet p{color:#fff;margin:0;font-size:15px;text-align:center}
+.sheet .row{display:flex;gap:8px;width:100%;max-width:420px}
+.sheet .row>*{flex:1}
+/* 시나리오 보기 (#scenario) */
+body.sc{padding:24px;background:#f4efee}
+.screens{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.phone{width:375px;flex:none}
+.phone .cap{font-size:14px;font-weight:700;margin:0 0 8px}
+.phone .cap small{display:block;font-weight:400;color:var(--soft)}
+.phone .frame{width:375px;height:760px;overflow:hidden;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgba(48,42,40,.12);position:relative;padding:22px 16px 110px;transform:translateZ(0)}
+.all{margin-top:40px;background:#fff;border-radius:24px;padding:24px}
+.all h2{margin:0 0 4px}
+.all h3{font-size:17px;margin:26px 0 10px;display:flex;gap:8px;align-items:center}
+.all .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.all figure{margin:0}
+.all figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+.all figcaption{font-size:13px;line-height:1.35;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style></head><body>
+<div class="wrap" id="app" aria-live="polite"><p>불러오는 중…</p></div>
+<script>
+{
+const THEMES = [{"id": "rest", "name": "더 잘 쉬는 나", "items": [{"id": "rest_1", "t": "약속 없는 주말 하루"}, {"id": "rest_2", "t": "반신욕"}, {"id": "rest_3", "t": "동네 산책"}, {"id": "rest_4", "t": "좋아하는 카페에서 혼자 있기"}, {"id": "rest_5", "t": "점심 먹고 10분 눈 감기"}, {"id": "rest_6", "t": "연차 미리 잡아 두기"}, {"id": "rest_7", "t": "음악 들으며 걷기"}, {"id": "rest_8", "t": "하루 10분 아무것도 안 하기"}, {"id": "rest_9", "t": "찜질방·온천 가기"}, {"id": "rest_10", "t": "휴대폰 없는 저녁 한 시간"}, {"id": "rest_11", "t": "영화 한 편 끝까지 보기"}, {"id": "rest_12", "t": "좋아하는 향 피우기"}, {"id": "rest_13", "t": "공원 벤치에 앉아 있기"}, {"id": "rest_14", "t": "낮에 하늘 올려다보기"}, {"id": "rest_15", "t": "마사지 받기"}, {"id": "rest_16", "t": "퇴근길 한 정거장 걷기"}, {"id": "rest_17", "t": "주말 아침 천천히 먹기"}, {"id": "rest_18", "t": "소파에서 책 읽기"}, {"id": "rest_19", "t": "좋아하는 드라마 정주행"}, {"id": "rest_20", "t": "혼자 드라이브"}, {"id": "rest_21", "t": "꽃 사서 꽂아 두기"}, {"id": "rest_22", "t": "바다 보러 가기"}, {"id": "rest_23", "t": "따뜻한 차 마시기"}, {"id": "rest_24", "t": "아무 계획 없는 연휴"}]}, {"id": "sleep", "name": "푹 자는 나", "items": [{"id": "sleep_1", "t": "12시 전에 눕기"}, {"id": "sleep_2", "t": "자기 전 휴대폰 멀리 두기"}, {"id": "sleep_3", "t": "주말 늦잠 자기"}, {"id": "sleep_4", "t": "베개 바꾸기"}, {"id": "sleep_5", "t": "오후 3시 이후 커피 줄이기"}, {"id": "sleep_6", "t": "같은 시간에 일어나기"}, {"id": "sleep_7", "t": "자기 전 스트레칭"}, {"id": "sleep_8", "t": "잠든 시간 적어 보기"}, {"id": "sleep_9", "t": "침실 조명 바꾸기"}, {"id": "sleep_10", "t": "낮잠 20분"}, {"id": "sleep_11", "t": "암막 커튼 달기"}, {"id": "sleep_12", "t": "자기 전 따뜻한 샤워"}, {"id": "sleep_13", "t": "수면 안대 써 보기"}, {"id": "sleep_14", "t": "침대에서는 일하지 않기"}, {"id": "sleep_15", "t": "잠옷 새로 사기"}, {"id": "sleep_16", "t": "자기 전 일기 한 줄"}, {"id": "sleep_17", "t": "백색소음 틀어 두기"}, {"id": "sleep_18", "t": "늦은 밤 야식 줄이기"}, {"id": "sleep_19", "t": "아침 햇빛 쬐기"}, {"id": "sleep_20", "t": "이불 자주 빨기"}, {"id": "sleep_21", "t": "자기 전 10분 독서"}, {"id": "sleep_22", "t": "알람 하나만 맞추기"}, {"id": "sleep_23", "t": "평일 술 줄이기"}, {"id": "sleep_24", "t": "일찍 자는 요일 정하기"}]}, {"id": "body", "name": "몸이 튼튼한 나", "items": [{"id": "body_1", "t": "주 2회 필라테스"}, {"id": "body_2", "t": "하루 7천 보 걷기"}, {"id": "body_3", "t": "아침 스트레칭 5분"}, {"id": "body_4", "t": "건강검진 받기"}, {"id": "body_5", "t": "물 하루 1.5L"}, {"id": "body_6", "t": "엘리베이터 대신 계단"}, {"id": "body_7", "t": "러닝 5km 완주"}, {"id": "body_8", "t": "요가 등록"}, {"id": "body_9", "t": "치과 정기검진"}, {"id": "body_10", "t": "영양제 챙겨 먹기"}, {"id": "body_11", "t": "수영 배우기"}, {"id": "body_12", "t": "한 달에 한 번 등산"}, {"id": "body_13", "t": "아침밥 챙겨 먹기"}, {"id": "body_14", "t": "매일 채소 한 접시"}, {"id": "body_15", "t": "바른 자세로 앉기"}, {"id": "body_16", "t": "홈트 15분"}, {"id": "body_17", "t": "자전거 타기"}, {"id": "body_18", "t": "클라이밍 해 보기"}, {"id": "body_19", "t": "배달 음식 줄이기"}, {"id": "body_20", "t": "피부 관리 받기"}, {"id": "body_21", "t": "손목·목 스트레칭"}, {"id": "body_22", "t": "줄넘기"}, {"id": "body_23", "t": "춤 배우기"}, {"id": "body_24", "t": "몸무게 대신 컨디션 기록"}]}, {"id": "mind", "name": "마음이 편안한 나", "items": [{"id": "mind_1", "t": "감사한 일 세 줄 쓰기"}, {"id": "mind_2", "t": "상담 받아 보기"}, {"id": "mind_3", "t": "하루 10분 멍때리기"}, {"id": "mind_4", "t": "다이어리 쓰기"}, {"id": "mind_5", "t": "명상 앱 써 보기"}, {"id": "mind_6", "t": "나를 칭찬하는 한마디"}, {"id": "mind_7", "t": "감정 일기 쓰기"}, {"id": "mind_8", "t": "힘들 때 연락할 사람 정해 두기"}, {"id": "mind_9", "t": "기분이 좋아지는 목록 만들기"}, {"id": "mind_10", "t": "한 달에 한 번 나와 데이트"}, {"id": "mind_11", "t": "SNS 쉬는 날"}, {"id": "mind_12", "t": "울고 싶을 땐 울기"}, {"id": "mind_13", "t": "거절하고 미안해하지 않기"}, {"id": "mind_14", "t": "완벽 대신 끝내기"}, {"id": "mind_15", "t": "나에게 편지 쓰기"}, {"id": "mind_16", "t": "위로가 되는 플레이리스트"}, {"id": "mind_17", "t": "마음 날씨 기록하기"}, {"id": "mind_18", "t": "걱정은 적어서 접어 두기"}, {"id": "mind_19", "t": "비교하게 되는 앱 지우기"}, {"id": "mind_20", "t": "걸으면서 생각 정리"}, {"id": "mind_21", "t": "마음에 관한 책 한 권"}, {"id": "mind_22", "t": "천천히 숨 고르기"}, {"id": "mind_23", "t": "하루 끝에 잘한 일 하나"}, {"id": "mind_24", "t": "나를 위한 꽃 한 송이"}]}, {"id": "people", "name": "사람들과 가까운 나", "items": [{"id": "people_1", "t": "부모님께 주 1회 전화"}, {"id": "people_2", "t": "친구와 한 달에 한 번 만나기"}, {"id": "people_3", "t": "고마운 사람에게 연락하기"}, {"id": "people_4", "t": "연인과 휴대폰 없는 저녁"}, {"id": "people_5", "t": "오랜 친구에게 먼저 연락하기"}, {"id": "people_6", "t": "무리한 부탁 거절해 보기"}, {"id": "people_7", "t": "가족 여행"}, {"id": "people_8", "t": "주변 사람 생일 챙기기"}, {"id": "people_9", "t": "새로운 모임 나가 보기"}, {"id": "people_10", "t": "혼자만의 시간 지키기"}, {"id": "people_11", "t": "손편지 쓰기"}, {"id": "people_12", "t": "동료와 점심 한 번"}, {"id": "people_13", "t": "부모님과 사진 찍기"}, {"id": "people_14", "t": "친구 고민 끝까지 들어 주기"}, {"id": "people_15", "t": "서운한 건 그날 말하기"}, {"id": "people_16", "t": "반려동물과 긴 산책"}, {"id": "people_17", "t": "단톡방 알림 정리"}, {"id": "people_18", "t": "좋은 사람끼리 소개해 주기"}, {"id": "people_19", "t": "고맙다는 말 바로 하기"}, {"id": "people_20", "t": "연락 끊긴 사람 안부 묻기"}, {"id": "people_21", "t": "가족 단톡방에 사진 보내기"}, {"id": "people_22", "t": "집에 친구 초대하기"}, {"id": "people_23", "t": "이웃에게 인사하기"}, {"id": "people_24", "t": "불편한 모임 줄이기"}]}, {"id": "learn", "name": "새로 배우는 나", "items": [{"id": "learn_1", "t": "한 달에 책 한 권"}, {"id": "learn_2", "t": "영어 회화"}, {"id": "learn_3", "t": "자격증 공부"}, {"id": "learn_4", "t": "원데이 클래스"}, {"id": "learn_5", "t": "악기 배우기"}, {"id": "learn_6", "t": "그림 배우기"}, {"id": "learn_7", "t": "글쓰기 모임"}, {"id": "learn_8", "t": "요리 배우기"}, {"id": "learn_9", "t": "온라인 강의 하나 끝내기"}, {"id": "learn_10", "t": "운전 연수"}, {"id": "learn_11", "t": "일본어 시작하기"}, {"id": "learn_12", "t": "사진 배우기"}, {"id": "learn_13", "t": "독서 모임"}, {"id": "learn_14", "t": "코딩 기초"}, {"id": "learn_15", "t": "꽃꽂이"}, {"id": "learn_16", "t": "도자기 만들기"}, {"id": "learn_17", "t": "신문 하나 구독"}, {"id": "learn_18", "t": "다큐멘터리 보기"}, {"id": "learn_19", "t": "경제 공부"}, {"id": "learn_20", "t": "수영 자격증"}, {"id": "learn_21", "t": "베이킹"}, {"id": "learn_22", "t": "뜨개질"}, {"id": "learn_23", "t": "강연 듣기"}, {"id": "learn_24", "t": "박물관 투어"}]}, {"id": "work", "name": "일과 삶의 균형을 지키는 나", "items": [{"id": "work_1", "t": "정시 퇴근하는 날 정하기"}, {"id": "work_2", "t": "점심시간은 꼭 쉬기"}, {"id": "work_3", "t": "포트폴리오 정리"}, {"id": "work_4", "t": "이직 준비"}, {"id": "work_5", "t": "업무 노트 쓰기"}, {"id": "work_6", "t": "휴가 다 쓰기"}, {"id": "work_7", "t": "사이드 프로젝트 시작"}, {"id": "work_8", "t": "칭찬받은 일 모아 두기"}, {"id": "work_9", "t": "퇴근 후 업무 메신저 끄기"}, {"id": "work_10", "t": "회의 전 5분 생각 정리"}, {"id": "work_11", "t": "오늘 할 일 세 개만 정하기"}, {"id": "work_12", "t": "책상 정리하고 퇴근"}, {"id": "work_13", "t": "연봉 협상 준비"}, {"id": "work_14", "t": "멘토 찾기"}, {"id": "work_15", "t": "이력서 업데이트"}, {"id": "work_16", "t": "일 잘하는 동료에게 배우기"}, {"id": "work_17", "t": "퇴근길엔 일 생각 끄기"}, {"id": "work_18", "t": "힘들면 도와 달라고 말하기"}, {"id": "work_19", "t": "일주일에 하루 집중하는 날"}, {"id": "work_20", "t": "반복 업무 하나 자동화"}, {"id": "work_21", "t": "발표 연습"}, {"id": "work_22", "t": "업계 모임 나가기"}, {"id": "work_23", "t": "번아웃 신호 적어 두기"}, {"id": "work_24", "t": "일 끝나면 노트북 덮기"}]}, {"id": "new", "name": "새로운 경험을 하는 나", "items": [{"id": "new_1", "t": "혼자 떠나는 여행"}, {"id": "new_2", "t": "전시 보기"}, {"id": "new_3", "t": "공연 보기"}, {"id": "new_4", "t": "처음 가 보는 동네 걷기"}, {"id": "new_5", "t": "새로운 음식 먹어 보기"}, {"id": "new_6", "t": "캠핑"}, {"id": "new_7", "t": "해돋이 보기"}, {"id": "new_8", "t": "봉사 활동"}, {"id": "new_9", "t": "마라톤 참가"}, {"id": "new_10", "t": "해외여행"}, {"id": "new_11", "t": "페스티벌 가기"}, {"id": "new_12", "t": "템플스테이"}, {"id": "new_13", "t": "별 보러 가기"}, {"id": "new_14", "t": "스카이다이빙"}, {"id": "new_15", "t": "야구장 가기"}, {"id": "new_16", "t": "북스테이"}, {"id": "new_17", "t": "기차 여행"}, {"id": "new_18", "t": "혼자 영화관 가기"}, {"id": "new_19", "t": "서핑 배우기"}, {"id": "new_20", "t": "플리마켓 셀러 해 보기"}, {"id": "new_21", "t": "제주 한 달 살기"}, {"id": "new_22", "t": "콘서트 가기"}, {"id": "new_23", "t": "버킷리스트 하나 이루기"}, {"id": "new_24", "t": "머리 스타일 바꾸기"}]}, {"id": "money", "name": "차곡차곡 모으는 나", "items": [{"id": "money_1", "t": "비상금 모으기"}, {"id": "money_2", "t": "가계부 쓰기"}, {"id": "money_3", "t": "안 쓰는 구독 정리"}, {"id": "money_4", "t": "나를 위한 작은 선물"}, {"id": "money_5", "t": "적금 하나 들기"}, {"id": "money_6", "t": "사고 싶을 때 하루 미루기"}, {"id": "money_7", "t": "연금 알아보기"}, {"id": "money_8", "t": "무지출 데이"}, {"id": "money_9", "t": "안 쓰는 물건 중고로 팔기"}, {"id": "money_10", "t": "기부할 곳 정하기"}, {"id": "money_11", "t": "점심 도시락 싸기"}, {"id": "money_12", "t": "카드 하나로 줄이기"}, {"id": "money_13", "t": "투자 공부"}, {"id": "money_14", "t": "여행 자금 통장 만들기"}, {"id": "money_15", "t": "월급날 자동이체"}, {"id": "money_16", "t": "보험 점검"}, {"id": "money_17", "t": "커피값 줄이기"}, {"id": "money_18", "t": "장보기 목록 쓰기"}, {"id": "money_19", "t": "배달비 줄이기"}, {"id": "money_20", "t": "한 달 예산 정하기"}, {"id": "money_21", "t": "작은 부수입 만들기"}, {"id": "money_22", "t": "짠테크 챌린지"}, {"id": "money_23", "t": "청약 넣기"}, {"id": "money_24", "t": "쇼핑 앱 지우기"}]}, {"id": "space", "name": "내 공간을 아늑하게 가꾸는 나", "items": [{"id": "space_1", "t": "방 한 칸 정리"}, {"id": "space_2", "t": "화분 키우기"}, {"id": "space_3", "t": "좋아하는 향 두기"}, {"id": "space_4", "t": "책상 꾸미기"}, {"id": "space_5", "t": "옷장 비우기"}, {"id": "space_6", "t": "침구 바꾸기"}, {"id": "space_7", "t": "사진 액자 걸기"}, {"id": "space_8", "t": "조명 하나 바꾸기"}, {"id": "space_9", "t": "냉장고 정리"}, {"id": "space_10", "t": "현관 정리"}, {"id": "space_11", "t": "매일 10분 정리"}, {"id": "space_12", "t": "서랍 하나 비우기"}, {"id": "space_13", "t": "커튼 바꾸기"}, {"id": "space_14", "t": "러그 깔기"}, {"id": "space_15", "t": "욕실 꾸미기"}, {"id": "space_16", "t": "책장 정리"}, {"id": "space_17", "t": "창문 열고 환기"}, {"id": "space_18", "t": "꽃 꽂아 두기"}, {"id": "space_19", "t": "휴대폰 사진 정리"}, {"id": "space_20", "t": "이사 계획 세우기"}, {"id": "space_21", "t": "가구 배치 바꾸기"}, {"id": "space_22", "t": "작은 식탁 마련하기"}, {"id": "space_23", "t": "수납함 정리"}, {"id": "space_24", "t": "쓰레기 바로 버리기"}]}];
+const LOGO = "logo.png";
+const INSTA = "https://www.instagram.com/mindway.care/";
+const MAX_THEME = 3, SCREENS = 4;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ITEM={};THEMES.forEach(t=>t.items.forEach(x=>ITEM[x.id]={...x,theme:t}));
+const TH=Object.fromEntries(THEMES.map(t=>[t.id,t]));
+const img=id=>`img/${id}.jpg`;
+const becoming=name=>name.replace(/나$/,"내가");   // "더 잘 쉬는 나" → "더 잘 쉬는 내가"
+const fresh=()=>({stage:"intro",themes:[],queue:[],qi:0,picked:[],alive:[],pairs:[],mi:0,target:3,done:0,total:0,order:[],note:""});
+let S=fresh();
+
+const card=(id,extra="")=>{const x=ITEM[id];return `<button class="card" data-v="${x.id}" ${extra}><img src="${img(x.id)}" alt="" loading="lazy"><b>${esc(x.t)}</b></button>`};
+const bar=inner=>`<div class="bar"><div class="in">${inner}</div></div>`;
+
+function view(){
+ const st=S.stage;
+ if(st==="intro"){
+  return `<div class="intro"><img class="logo" src="${LOGO}" alt="MINDWAY">
+  <div class="mid"><h1><span>2027</span>밸런스게임!</h1><p>2027년은 무엇으로 채워 볼까요?</p></div>
+  <button class="btn" id="go">시작하기</button></div>`;
+ }
+ if(st==="themes"){
+  const n=S.themes.length;
+  return `<span class="badge solid">1단계</span>
+  <h2>2027년은 어떤 내가 되고 싶나요?</h2><p class="lead">최대 3개까지 골라 주세요.</p>
+  <div class="grid">${THEMES.map(t=>{const on=S.themes.includes(t.id);return `<button class="card${!on&&n>=MAX_THEME?" dim":""}" data-t="${t.id}" aria-pressed="${on}"><img src="${img(t.id+"_0")}" alt=""><b>${esc(t.name)}</b></button>`}).join("")}</div>
+  <p class="note" id="note">${esc(S.note)}</p>
+  ${bar(`<button class="btn" id="go" ${n?"":"disabled"}>${n?`${n}개 골랐어요 · 다음`:"하나 이상 골라 주세요"}</button>`)}`;
+ }
+ if(st==="pick"){
+  const q=S.queue[S.qi],same=S.queue.filter(x=>x.t.id===q.t.id),k=same.indexOf(q);
+  return `<div class="chips"><span class="badge solid">2단계</span><span class="badge">${esc(q.t.name)}</span></div>
+  <h2>그런 내가 되기 위해선 무엇이 필요할까요?</h2><p class="lead">넷 중 하나만 골라 주세요.</p>
+  <div class="quad">${q.g.map(id=>card(id)).join("")}
+   <span class="vsdot" style="left:50%;top:25%">VS</span><span class="vsdot" style="left:50%;top:75%">VS</span>
+   <span class="vsdot" style="left:25%;top:50%">VS</span><span class="vsdot" style="left:75%;top:50%">VS</span></div>
+  <div class="meta"><span class="dots">${same.map((_,i)=>`<i class="${i<=k?"on":""}"></i>`).join("")}</span><span>${S.qi+1} / ${S.queue.length}</span></div>`;
+ }
+ if(st==="vs"){
+  const [a,b]=S.pairs[S.mi];
+  return `<div class="chips"><span class="badge solid">3단계</span><span class="badge">${S.alive.length}개 중 ${S.target}개만 남겨요</span></div>
+  <h2>이제 정말 추려 봅시다</h2><p class="lead">둘 중 하나만 남길 수 있다면?</p>
+  <div class="vs">${card(a,'id="va"')}<span class="vsmark">VS</span>${card(b,'id="vb"')}</div>
+  <div class="bracket">${Array.from({length:S.total},(_,i)=>`<i class="${i<S.done?"on":""}"></i>`).join("")}</div>`;
+ }
+ if(st==="rank"){
+  const n=S.alive.length,full=S.order.length===n;
+  return `<span class="badge solid">4단계</span>
+  <h2>순위를 정해 봅시다</h2><p class="lead">가장 하고 싶은 것부터 차례로 눌러 주세요. 다시 누르면 빠져요.</p>
+  <div class="rank">${S.alive.map(id=>{const r=S.order.indexOf(id);return `<button class="rrow${r>=0?" on":""}" data-v="${id}"><span class="n">${r>=0?r+1:""}</span><img src="${img(id)}" alt=""><b>${esc(ITEM[id].t)}</b></button>`}).join("")}</div>
+  ${bar(`<button class="btn pink" id="go" ${full?"":"disabled"}>${full?"결과 보기":`${S.order.length} / ${n} 정했어요`}</button>${S.order.length?`<button class="link" id="reset">순위 다시 정하기</button>`:""}`)}`;
+ }
+ if(st==="result"){
+  const r=S.order,c=ITEM[r[0]];
+  return `<span class="badge solid">결과</span>
+  <h1>밸런스게임 결과</h1>
+  <div class="hero"><img src="${img(c.id)}" alt=""><div><span class="no">1순위</span><small>${esc(becoming(c.theme.name))} 되기 위해</small><p>${esc(c.t)}</p></div></div>
+  <div class="rest">${r.slice(1).map((id,i)=>`<div class="mini${i>=2?" sm":""}"><img src="${img(id)}" alt=""><div><span>${i+2}순위</span><b>${esc(ITEM[id].t)}</b></div></div>`).join("")}</div>
+  ${bar(`<button class="btn pink" id="save">결과 이미지 저장·공유하기</button><a class="btn ghost" href="${INSTA}" target="_blank" rel="noopener">마인드웨이 인스타그램 바로가기</a><button class="link" id="again">처음부터 다시 하기</button>`)}`;
+ }
+}
+
+function bind(){
+ const $=s=>app.querySelector(s),st=S.stage;
+ if(st==="intro") $("#go").onclick=()=>go("themes");
+ if(st==="themes"){
+  app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const id=b.dataset.t;
+   if(S.themes.includes(id)){S.themes=S.themes.filter(x=>x!==id);S.note=""}
+   else if(S.themes.length>=MAX_THEME){S.note="3개까지 고를 수 있어요. 바꾸려면 고른 것을 한 번 더 눌러 빼 주세요."}
+   else {S.themes=[...S.themes,id];S.note=""}
+   render(false)});
+  $("#go").onclick=()=>{S.queue=[];S.note="";
+   S.themes.forEach(tid=>{const t=TH[tid];chunk(shuffle(t.items.map(x=>x.id)),4).slice(0,SCREENS).forEach(g=>S.queue.push({t,g}))});
+   S.qi=0;S.picked=[];go("pick")};
+ }
+ if(st==="pick") app.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{
+  if(S.lock)return;S.lock=1;const v=b.dataset.v;
+  app.querySelectorAll(".quad .card").forEach(c=>c.classList.add(c===b?"win":"lose"));
+  setTimeout(()=>{S.lock=0;S.picked.push(v);S.qi++;S.qi<S.queue.length?render():startVs()},delay())});
+ if(st==="vs") app.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{
+  if(S.lock)return;S.lock=1;const w=b.dataset.v,[a,c]=S.pairs[S.mi],l=w===a?c:a;
+  b.classList.add("win");app.querySelector(`.vs [data-v="${l}"]`).classList.add("lose");
+  setTimeout(()=>{S.lock=0;S.alive=S.alive.filter(x=>x!==l);S.done++;S.mi++;nextMatch()},delay())});
+ if(st==="rank"){
+  app.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.dataset.v;S.order=S.order.includes(v)?S.order.filter(x=>x!==v):[...S.order,v];render(false)});
+  $("#go").onclick=()=>go("result");
+  if($("#reset"))$("#reset").onclick=()=>{S.order=[];render(false)};
+ }
+ if(st==="result"){
+  $("#save").onclick=saveImage;
+  $("#again").onclick=()=>{S=fresh();render()};
+ }
+}
+const delay=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?0:380;
+
+/* 3단계: 남은 게 3개(고른 게 6개 이하) 또는 5개가 될 때까지 둘 중 하나 */
+function startVs(){
+ S.alive=shuffle(S.picked);S.target=S.alive.length<=6?3:5;
+ if(S.alive.length<=S.target){S.order=[];return go("rank")}
+ S.total=S.alive.length-S.target;S.done=0;S.pairs=[];S.mi=0;nextMatch();
+}
+function nextMatch(){
+ if(S.alive.length<=S.target){S.order=[];return go("rank")}
+ if(S.mi>=S.pairs.length){
+  const need=S.alive.length-S.target;
+  S.pairs=chunk(shuffle(S.alive),2).filter(p=>p.length===2).slice(0,need);S.mi=0;
+ }
+ go("vs");
+}
+function go(st){S.stage=st;render()}
+const app=document.getElementById("app");
+function render(scroll=true){app.innerHTML=view();bind();if(scroll)window.scrollTo(0,0)}
+
+/* 결과 이미지 (1080×1350) */
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function cover(ctx,im,x,y,w,h,rad){ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,rad);ctx.clip();if(im){const s=Math.max(w/im.width,h/im.height),iw=im.width*s,ih=im.height*s;ctx.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}else{ctx.fillStyle="#fbe9ea";ctx.fillRect(x,y,w,h)}ctx.restore()}
+function wrapText(ctx,t,x,y,maxW,lh,maxLines=2){const words=t.split(" ");let line="",lines=[];for(const w of words){const test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test}lines.push(line);lines=lines.slice(0,maxLines);lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lh));return lines.length}
+async function makeImage(){
+ await document.fonts.ready;
+ const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
+ const g=ctx.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,"#f7c3c4");g.addColorStop(.45,"#f1a3ab");g.addColorStop(1,"#e98e98");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const F=(w,s)=>`${w} ${s}px Pretendard, "Apple SD Gothic Neo", sans-serif`;
+ const r=S.order,c=ITEM[r[0]],ims=await Promise.all([LOGO,...r.map(img)].map(loadImg));
+ if(ims[0]){const lh=26,lw=ims[0].width*lh/ims[0].height;ctx.drawImage(ims[0],(W-lw)/2,64,lw,lh)}
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font=F(900,64);ctx.fillText("2027 밸런스게임 결과",W/2,180);
+ // 1순위 카드
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(70,220,940,650,36);ctx.fill();
+ cover(ctx,ims[1],90,240,900,440,24);
+ ctx.fillStyle="#e98e98";ctx.beginPath();ctx.roundRect(110,260,150,52,26);ctx.fill();
+ ctx.fillStyle="#fff";ctx.font=F(800,28);ctx.fillText("1순위",185,296);
+ ctx.textAlign="left";ctx.fillStyle="#c4606d";ctx.font=F(700,32);ctx.fillText(becoming(c.theme.name)+" 되기 위해",110,735);
+ ctx.fillStyle="#302a28";ctx.font=F(800,56);wrapText(ctx,c.t,110,810,860,64,1);
+ // 2~5순위
+ const rest=r.slice(1),n=rest.length;
+ if(n){const gap=20,cw=(940-gap*(n-1))/n,y=910;
+  rest.forEach((id,i)=>{const x=70+i*(cw+gap);ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(x,y,cw,330,26);ctx.fill();
+   cover(ctx,ims[i+2],x+12,y+12,cw-24,170,18);
+   ctx.fillStyle="#c4606d";ctx.font=F(800,24);ctx.fillText(`${i+2}순위`,x+22,y+222);
+   ctx.fillStyle="#302a28";ctx.font=F(700,n>3?26:30);wrapText(ctx,ITEM[id].t,x+22,y+262,cw-40,n>3?32:36,2)})}
+ ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font=F(600,26);ctx.fillText("마음계획 2027 · @mindway.care",W/2,1300);
+ return cv;
+}
+async function saveImage(e){
+ const btn=e.currentTarget,old=btn.textContent;btn.textContent="이미지 만드는 중…";btn.disabled=true;
+ try{
+  const cv=await makeImage();const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  const file=new File([blob],"2027-밸런스게임-결과.png",{type:"image/png"});
+  let shared=false;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"2027 밸런스게임 결과"});shared=true}catch(err){if(err.name==="AbortError")shared=true}}
+  if(!shared){
+   const url=URL.createObjectURL(blob),sh=document.createElement("div");sh.className="sheet";
+   sh.innerHTML=`<img src="${url}" alt="2027 밸런스게임 결과 이미지"><p>이미지를 길게 눌러 사진에 저장하세요</p><div class="row"><button class="btn pink" id="dl">파일로 저장</button><button class="btn ghost" id="close">닫기</button></div>`;
+   document.body.append(sh);sh.querySelector("#close").onclick=()=>sh.remove();
+   sh.querySelector("#dl").onclick=async ev=>{const b=ev.currentTarget;
+    try{const d=window.claude&&await window.claude.use("downloads");
+     if(d){const data=new Uint8Array(await blob.arrayBuffer());await d.save({filename:"2027-밸런스게임-결과.png",data});b.textContent="저장했어요"}
+     else{const a=document.createElement("a");a.href=url;a.download="2027-밸런스게임-결과.png";a.click()}}
+    catch{b.textContent="이미지를 길게 눌러 저장해 주세요"}};
+  }
+ }finally{btn.textContent=old;btn.disabled=false}
+}
+
+/* 시나리오 보기: 주소 끝에 #scenario */
+function scenario(){
+ document.body.className="sc";
+ const shots=[];const snap=(cap,sub,st)=>{S=Object.assign(fresh(),st);shots.push(`<div class="phone"><p class="cap">${cap}<small>${sub}</small></p><div class="frame">${view()}</div></div>`)};
+ const t=TH.rest;
+ snap("0. 시작","QR을 찍으면 처음 보이는 화면",{});
+ snap("1단계. 되고 싶은 나","최대 3개까지 골라요",{stage:"themes",themes:["rest","new","mind"]});
+ snap("2단계. 넷 중 하나","고른 '나'마다 4화면, 화면마다 하나씩",{stage:"pick",queue:[0,1,2,3].map(i=>({t,g:t.items.slice(i*4,i*4+4).map(x=>x.id)})),qi:1});
+ snap("3단계. 둘 중 하나","3개(고른 게 6개 이하) 또는 5개가 남을 때까지",{stage:"vs",alive:["rest_22","new_13","rest_2","mind_3","new_1","rest_9","mind_16","new_17"],target:5,pairs:[["rest_22","new_13"],["rest_2","mind_3"],["new_1","rest_9"]],mi:1,total:7,done:1});
+ snap("4단계. 순위 정하기","남은 것을 1순위부터 차례로 눌러요",{stage:"rank",alive:["rest_22","new_1","rest_2","mind_16","new_17"],order:["rest_22","new_1"]});
+ snap("결과","1순위는 크게, 2~5순위는 아래에",{stage:"result",order:["rest_22","new_1","rest_2","mind_16","new_17"]});
+ const all=`<section class="all"><h2>주제별 보기 전체</h2><p class="lead">1단계 '되고 싶은 나' 10개와, 2단계에 나오는 보기 24개씩입니다. 2단계에서는 이 중 16개가 무작위로 넷씩 나와요.</p>
+ ${THEMES.map((t,i)=>`<h3><span class="badge solid">${i+1}</span>${esc(t.name)}</h3><div class="g">${t.items.map(x=>`<figure><img src="${img(x.id)}" alt="" loading="lazy"><figcaption>${esc(x.t)}</figcaption></figure>`).join("")}</div>`).join("")}</section>`;
+ app.style.maxWidth="none";
+ app.innerHTML=`<h1 style="font-size:26px">2027 밸런스게임 v3 · 화면 흐름</h1><p class="lead">마음계획 2027 QR로 열리는 화면을 순서대로 놓았어요. 주소 끝의 #scenario를 지우면 실제 게임이 열려요.</p><div class="screens">${shots.join("")}</div>${all}`;
+ app.querySelectorAll(".frame button,.frame a").forEach(b=>b.tabIndex=-1);
+}
+function route(){location.hash==="#scenario"?scenario():(document.body.className="",app.style.maxWidth="",S=fresh(),render())}
+addEventListener("hashchange",route);route();
+}
+</script>
+</body></html>
