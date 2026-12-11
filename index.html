@@ -254,7 +254,6 @@ async function makeImage(){
  const g=ctx.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,"#f7c3c4");g.addColorStop(.45,"#f1a3ab");g.addColorStop(1,"#e98e98");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  const F=(w,s)=>`${w} ${s}px Pretendard, "Apple SD Gothic Neo", sans-serif`;
  const r=S.order,c=ITEM[r[0]],ims=await Promise.all([LOGO,...r.map(img)].map(loadImg));
- if(ims[0]){const lh=26,lw=ims[0].width*lh/ims[0].height;ctx.drawImage(ims[0],(W-lw)/2,64,lw,lh)}
  ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font=F(900,64);ctx.fillText("2027 밸런스게임 결과",W/2,180);
  // 1순위 카드
  ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(70,220,940,650,36);ctx.fill();
@@ -270,7 +269,7 @@ async function makeImage(){
    cover(ctx,ims[i+2],x+12,y+12,cw-24,170,18);
    ctx.fillStyle="#c4606d";ctx.font=F(800,24);ctx.fillText(`${i+2}순위`,x+22,y+222);
    ctx.fillStyle="#302a28";ctx.font=F(700,n>3?26:30);wrapText(ctx,plain(ITEM[id].t),x+22,y+262,cw-40,n>3?32:36,2)})}
- ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font=F(600,26);ctx.fillText("마음계획 2027 · @mindway.care",W/2,1300);
+ if(ims[0]){const lh=30,lw=Math.round(ims[0].width*lh/ims[0].height),oc=document.createElement("canvas");oc.width=lw*2;oc.height=lh*2;const o=oc.getContext("2d");o.drawImage(ims[0],0,0,lw*2,lh*2);o.globalCompositeOperation="source-in";o.fillStyle="#fff";o.fillRect(0,0,lw*2,lh*2);ctx.drawImage(oc,(W-lw)/2,1272,lw,lh)}
  return cv;
 }
 async function saveImage(e){
