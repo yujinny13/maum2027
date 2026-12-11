@@ -177,11 +177,11 @@ function view(){
   <div class="bracket">${Array.from({length:S.total},(_,i)=>`<i class="${i<S.done?"on":""}"></i>`).join("")}</div>`;
  }
  if(st==="rank"){
-  const n=S.alive.length,full=S.order.length===n;
+  const n=S.alive.length,need=Math.min(3,n),full=S.order.length>=need;
   return `<span class="badge solid">4단계</span>
-  <h2>순위를 정해 봅시다</h2><p class="lead">가장 하고 싶은 것부터 차례대로 눌러 주세요. 한 번 더 누르면 순위에서 빠져요.</p>
+  <h2>순위를 정해 봅시다</h2><p class="lead">가장 하고 싶은 것부터 차례대로 눌러 주세요. 3순위까지만 정해도 결과를 볼 수 있어요.</p>
   <div class="rank">${S.alive.map(id=>{const r=S.order.indexOf(id);return `<button class="rrow${r>=0?" on":""}" data-v="${id}"><span class="n">${r>=0?r+1:""}</span><img src="${img(id)}" alt=""><b>${lab(ITEM[id].t)}</b></button>`}).join("")}</div>
-  ${bar(`<button class="btn pink" id="go" ${full?"":"disabled"}>${full?"결과 보기":`${S.order.length} / ${n} 정했어요`}</button>${S.order.length?`<button class="link" id="reset">순위 다시 정하기</button>`:""}`)}`;
+  ${bar(`<button class="btn pink" id="go" ${full?"":"disabled"}>${full?`${S.order.length}순위까지 정했어요 · 결과 보기`:`${S.order.length} / ${need} 정했어요`}</button>${S.order.length?`<button class="link" id="reset">순위 다시 정하기</button>`:""}`)}`;
  }
  if(st==="result"){
   const r=S.order,c=ITEM[r[0]];
