@@ -172,7 +172,7 @@ function view(){
  if(st==="vs"){
   const [a,b]=S.pairs[S.mi];
   return `<div class="chips"><span class="badge solid">3단계</span><span class="badge">${S.alive.length}개 중 ${S.target}개만 남겨요</span></div>
-  <h2>이제 정말 추려 봅시다</h2><p class="lead">둘 중 하나만 남길 수 있다면?</p>
+  <h2>이제 정말 추려 봅시다</h2><p class="lead">2027년에 둘 중 하나만 이룰 수 있다면?</p>
   <div class="vs">${card(a,'id="va"',true)}<span class="vsmark">VS</span>${card(b,'id="vb"',true)}</div>
   <div class="bracket">${Array.from({length:S.total},(_,i)=>`<i class="${i<S.done?"on":""}"></i>`).join("")}</div>`;
  }
