@@ -47,7 +47,7 @@ h2{font-size:23px;line-height:1.35;margin:10px 0 6px;font-weight:800;text-wrap:b
 .link{background:none;border:0;color:var(--soft);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px;min-height:40px}
 /* VS 표시 */
 .vsdot{position:absolute;z-index:3;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px;letter-spacing:0;box-shadow:0 0 0 4px #fff;pointer-events:none;transform:translate(-50%,-50%)}
-.quad{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);grid-template-rows:auto 34px auto;align-items:center;justify-items:center}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .quad .card{width:100%;align-self:stretch}
 .quad .vsdot{position:static;transform:none;width:30px;height:30px;font-size:11px;box-shadow:none}
 .vs{display:grid;grid-template-rows:auto auto auto;gap:10px;margin-top:14px}
@@ -135,7 +135,7 @@ const img=id=>`img/${id}.jpg`;
 const COL={rest:"#e98e98",sleep:"#8a8fd8",body:"#5fae8b",mind:"#b58bd6",people:"#f0a35e",learn:"#4f9fd3",work:"#7c8a99",new:"#e0718f",money:"#c9a23c",space:"#a98467"};
 const lab=t=>{const m=String(t).match(/^(.*?)\s*\((.+)\)$/);return m?`${esc(m[1])}<small>${esc(m[2])}</small>`:esc(t)};
 const plain=t=>String(t).replace(/\s*\(.+\)$/,"");
-const tag=id=>{const t=ITEM[id].theme;return `<span class="tg" style="--c:${COL[t.id]}">${esc(t.name)}</span>`};
+const tag=id=>{const t=ITEM[id].theme;return `<span class="tg">${esc(t.name)}</span>`};
 const becoming=name=>name.replace(/나$/,"내가");   // "더 잘 쉬는 나" → "더 잘 쉬는 내가"
 const fresh=()=>({stage:"intro",themes:[],queue:[],qi:0,picked:[],alive:[],pairs:[],mi:0,target:3,done:0,total:0,order:[],note:""});
 let S=fresh();
@@ -161,11 +161,9 @@ function view(){
  }
  if(st==="pick"){
   const q=S.queue[S.qi],same=S.queue.filter(x=>x.t.id===q.t.id),k=same.indexOf(q);
-  return `<div class="chips"><span class="badge solid">2단계</span><span class="badge" style="background:${COL[q.t.id]};color:#fff">${esc(q.t.name)}</span></div>
-  <h2 class="ptitle" style="--c:${COL[q.t.id]}"><em>${esc(becoming(q.t.name))}</em> 되기 위해선 무엇이 필요할까요?</h2><p class="lead">넷 중 하나만 골라 주세요.</p>
-  <div class="quad">${card(q.g[0])}<span class="vsdot">VS</span>${card(q.g[1])}
-   <span class="vsdot">VS</span><span></span><span class="vsdot">VS</span>
-   ${card(q.g[2])}<span class="vsdot">VS</span>${card(q.g[3])}</div>
+  return `<div class="chips"><span class="badge solid">2단계</span><span class="badge">${esc(q.t.name)}</span></div>
+  <h2 class="ptitle"><em>${esc(becoming(q.t.name))}</em> 되기 위해선 무엇이 필요할까요?</h2><p class="lead">넷 중 하나만 골라 주세요.</p>
+  <div class="quad">${card(q.g[0])}${card(q.g[1])}${card(q.g[2])}${card(q.g[3])}</div>
   <div class="meta"><span class="dots">${same.map((_,i)=>`<i class="${i<=k?"on":""}"></i>`).join("")}</span><span>${S.qi+1} / ${S.queue.length}</span></div>`;
  }
  if(st==="vs"){
